@@ -343,8 +343,26 @@ public class AcompanhamentoService {
         // --- Salva acompanhamento ---
         Acompanhamento acompanhamentoSave = acompanhamentoRepository.save(acompanhamento);
 
+        // --- Na edição, o saldo acumulado vira a soma corrida por início ---
+        // O total já tem o saldo novo, mas ele só vale para a conta mais recente: editar
+        // uma conta antiga muda o acumulado dela e o de todas as que vêm depois.
+        if (id != null) {
+            recalcularSaldoAcumulado();
+        }
+
         // --- Retorno ---
         return acompanhamentoMapper.mapObject(acompanhamentoSave);
+
+    }
+
+    // --- RecalcularSaldoAcumulado ------------------------------------------
+    private void recalcularSaldoAcumulado() {
+
+        int acumulado = 0;
+        for (Acompanhamento item : acompanhamentoRepository.findAllByOrderByInicioAsc()) {
+            acumulado += item.getSaldoMes();
+            item.setSaldoMesAcumulado(acumulado);
+        }
 
     }
 
