@@ -11,6 +11,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
+import java.time.YearMonth;
 import java.util.List;
 
 @Log4j2
@@ -100,11 +101,12 @@ public class AcompanhamentoController {
     }
 
     // --- geracaoUltimos30dias -----------------------------------------------
+    // Sem ?mes= são os últimos 30 dias; com ?mes=AAAA-MM, os dias daquele mês.
     @GetMapping("/geracaoultimos30dias")
-    public ResponseEntity<List<RetornoPadraoGraficoResponse>> geracaoUltimos30dias() {
+    public ResponseEntity<List<RetornoPadraoGraficoResponse>> geracaoUltimos30dias(@RequestParam(required = false) YearMonth mes) {
 
-        log.info("Retornando geracaoUltimos30dias");
-        List<RetornoPadraoGraficoResponse> resultado = acompanhamentoService.geracaoUltimos30dias();
+        log.info("Retornando geracaoUltimos30dias: {}", mes);
+        List<RetornoPadraoGraficoResponse> resultado = acompanhamentoService.geracaoUltimos30dias(mes);
         return ResponseEntity.status(HttpStatus.OK).body(resultado);
 
     }

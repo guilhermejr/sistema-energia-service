@@ -21,6 +21,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -242,6 +243,37 @@ public class AcompanhamentoControllerTest {
 
         Assertions.assertEquals(MediaType.APPLICATION_JSON.toString(), result.getResponse().getContentType());
         Mockito.verify(acompanhamentoService).apagar(idInexistente);
+
+    }
+
+    @Test
+    @DisplayName("Deve repassar o mês da geração diária quando informado")
+    public void deve_repassar_o_mes_da_geracao_diaria_quando_informado() throws Exception {
+
+        Mockito.when(acompanhamentoService.geracaoUltimos30dias(YearMonth.of(2026, 11))).thenReturn(new ArrayList<>());
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/acompanhamentos/geracaoultimos30dias")
+                .param("mes", "2026-11")
+                .accept(MediaType.APPLICATION_JSON)
+        )
+                .andExpect(MockMvcResultMatchers.status().isOk());
+
+        Mockito.verify(acompanhamentoService).geracaoUltimos30dias(YearMonth.of(2026, 11));
+
+    }
+
+    @Test
+    @DisplayName("Deve retornar os últimos 30 dias quando o mês não for informado")
+    public void deve_retornar_os_ultimos_30_dias_quando_o_mes_nao_for_informado() throws Exception {
+
+        Mockito.when(acompanhamentoService.geracaoUltimos30dias(null)).thenReturn(new ArrayList<>());
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/acompanhamentos/geracaoultimos30dias")
+                .accept(MediaType.APPLICATION_JSON)
+        )
+                .andExpect(MockMvcResultMatchers.status().isOk());
+
+        Mockito.verify(acompanhamentoService).geracaoUltimos30dias(null);
 
     }
 

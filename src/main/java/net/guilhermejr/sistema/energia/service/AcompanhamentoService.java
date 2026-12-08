@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -121,9 +122,11 @@ public class AcompanhamentoService {
     }
 
     // --- geracaoUltimos30dias -----------------------------------------------
-    public List<RetornoPadraoGraficoResponse> geracaoUltimos30dias() {
+    public List<RetornoPadraoGraficoResponse> geracaoUltimos30dias(YearMonth mes) {
 
-        List<Object[]> dados = acompanhamentoRepository.geracaoUltimos30dias();
+        List<Object[]> dados = mes == null
+                ? acompanhamentoRepository.geracaoUltimos30dias()
+                : acompanhamentoRepository.geracaoDiariaPeriodo(mes.atDay(1), mes.atEndOfMonth());
         return processaDadosGraficoUtil.processar(dados);
 
     }
